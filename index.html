@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<!-- Videos via jsDelivr (funciona con datos moviles); si falla, usa GitHub raw -->
+<script>
+(function(){
+  var RAW=/^https:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/;
+  function toCdn(u){var m=typeof u==='string'&&u.match(RAW);return m?'https://cdn.jsdelivr.net/gh/'+m[1]+'/'+m[2]+'@'+m[3]+'/'+m[4]:u;}
+  var d=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
+  Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,enumerable:true,
+    get:function(){return d.get.call(this);},
+    set:function(v){var el=this,c=toCdn(v);
+      if(c!==v){el.dataset.rawSrc=v;el.addEventListener('error',function(){if(el.dataset.rawSrc===v){delete el.dataset.rawSrc;d.set.call(el,v);el.load();}},{once:true});}
+      d.set.call(el,c);}});
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Momentos Encantados – Invitaciones Digitales</title>
