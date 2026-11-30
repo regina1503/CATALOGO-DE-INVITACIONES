@@ -1656,7 +1656,12 @@ function buildGallery(){
   // lazy load: load and autoplay video src when visible (solo 5s de vista previa)
   const lazyObs=new IntersectionObserver((entries)=>{
     entries.forEach(e=>{
-      if(false && e.isIntersecting){ // DESACTIVADO: los videos ya no se cargan solos, solo al darles play o abrirlos (ahorra datos moviles)
+      if(e.isIntersecting){ // Muestra solo el PRIMER FOTOGRAMA en pausa (no reproduce). El video completo carga al darle play.
+          const _it=e.target, _v=_it.querySelector('.gal-video-el');
+          if(_v && !_v.src){ _v.preload='metadata'; _v.muted=true; _v.loop=true; _v.src=VIDEOS[parseInt(_it.dataset.gi)].s+'#t=0.1'; _v.addEventListener('loadeddata',()=>_it.classList.add('loaded'),{once:true}); }
+          lazyObs.unobserve(_it);
+        }
+        if(false){ // bloque anterior de autoplay (desactivado)
         const item=e.target;
         const gi=parseInt(item.dataset.gi);
         const vid=item.querySelector('.gal-video-el');
