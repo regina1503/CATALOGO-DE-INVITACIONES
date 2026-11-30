@@ -1656,7 +1656,7 @@ function buildGallery(){
   // lazy load: load and autoplay video src when visible (solo 5s de vista previa)
   const lazyObs=new IntersectionObserver((entries)=>{
     entries.forEach(e=>{
-      if(e.isIntersecting){
+      if(false && e.isIntersecting){ // DESACTIVADO: los videos ya no se cargan solos, solo al darles play o abrirlos (ahorra datos moviles)
         const item=e.target;
         const gi=parseInt(item.dataset.gi);
         const vid=item.querySelector('.gal-video-el');
