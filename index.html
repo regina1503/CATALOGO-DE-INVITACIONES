@@ -28,7 +28,9 @@
 <meta name="twitter:description" content="Invitaciones digitales únicas y personalizadas para bodas, XV años, bautizos y toda ocasión especial.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/regina1503/CATALOGO-DE-INVITACIONES/main/Gemini_Generated_Image_qmnavbqmnavbqmna.png">
 <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/regina1503/CATALOGO-DE-INVITACIONES/main/Gemini_Generated_Image_qmnavbqmnavbqmna.png">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Great+Vibes&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bl:#f5c6d0;--bll:#fce8ed;--bld:#e8a0b0;
@@ -953,8 +955,6 @@ footer a{color:var(--bl);text-decoration:none}
 </div>
 
 <!-- FIREBASE -->
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyCMbaWgXGXkc-e-H4qkNDM6LKREBQbjmR0",
@@ -965,10 +965,26 @@ const firebaseConfig = {
   appId: "1:110600449128:web:e397a0e09438e388581fdd",
   measurementId: "G-6C0KQJMX5K"
 };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-// habilita cache local para que la página funcione aunque haya mala conexión
-try{ db.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
+// Firebase se carga SIN bloquear la pagina: si la conexion es lenta, la pagina se muestra igual
+// con los datos guardados y se conecta sola cuando Firebase responde.
+var __fbOk=false, __fbCbs=[];
+var db=(function(){var s=new Proxy(()=>{},{get:function(t,p){return p===Symbol.toPrimitive?function(){return ''}:s;},apply:function(){return s;}});return s;})();
+function whenFirebase(fn){ if(__fbOk){ try{fn()}catch(e){console.warn(e)} } else __fbCbs.push(fn); }
+function fbNow(){ return __fbOk ? firebase.firestore['FieldValue'].serverTimestamp() : new Date(); }
+(function(){
+  var base='https://www.gstatic.com/firebasejs/10.13.0/';
+  function load(src,cb){ var sc=document.createElement('script'); sc.src=src; sc.async=false; sc.onload=cb; sc.onerror=function(){ console.warn('Firebase no cargo; se usan datos guardados'); }; document.head.appendChild(sc); }
+  load(base+'firebase-app-compat.js',function(){
+    load(base+'firebase-firestore-compat.js',function(){
+      try{
+        firebase.initializeApp(firebaseConfig);
+        db=firebase.firestore();
+        try{ db.enablePersistence({synchronizeTabs:true}).catch(function(){}); }catch(e){}
+        __fbOk=true; var q=__fbCbs; __fbCbs=[]; q.forEach(function(fn){ try{fn()}catch(e){console.warn(e)} });
+      }catch(e){ console.warn('Error iniciando Firebase',e); }
+    });
+  });
+})();
 </script>
 
 <script>
@@ -1339,7 +1355,7 @@ function listenSiteConfig(){
     if(d.pkgs) PKGS=d.pkgs;
     if(d.site) SITE=Object.assign({},DEFAULT_SITE,d.site);
     saveState('me_tipos',TIPOS); saveState('me_pkgs',PKGS); saveState('me_site',SITE);
-    renderTipos(); renderPaquetes(); applySite(); listenVideos(); listenTareas();
+    renderTipos(); renderPaquetes(); applySite(); listenVideos();
     if(document.getElementById('admin-overlay')?.classList.contains('open')){ renderAdmTipos(); renderAdmPkgs(); renderAdmSitio(); }
   },err=>console.warn('Firestore config offline, usando copia local',err));
 }
@@ -1950,7 +1966,8 @@ function submitContact(e){
 // ═══════════════════════════════════════
 let msgsCache=loadState('me_msgs',[]); // respaldo local mientras llega la respuesta de Firestore
 function saveMsg(data){
-  data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+  if(!__fbOk){ whenFirebase(function(){ saveMsg(data); }); return; }
+  data.createdAt=fbNow();
   db.collection('mensajes').add(data).catch(err=>{
     console.error(err);
     msgsCache.push(data); saveState('me_msgs',msgsCache); // respaldo local si falla
@@ -2084,12 +2101,12 @@ function weekLabel(key){
 let vistasCache=loadState('me_vistas_cache',[]); // respaldo local
 function trackCat(cat){
   const semana=getWeekKey(new Date());
-  db.collection('vistas').add({tipo:'categoria',categoria:cat,semana,createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+  db.collection('vistas').add({tipo:'categoria',categoria:cat,semana,createdAt:fbNow()})
     .catch(err=>console.warn('No se pudo registrar la vista (offline)',err));
 }
 function trackVideoView(title,cat){
   const semana=getWeekKey(new Date());
-  db.collection('vistas').add({tipo:'modelo',modelo:title,categoria:cat,semana,createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+  db.collection('vistas').add({tipo:'modelo',modelo:title,categoria:cat,semana,createdAt:fbNow()})
     .catch(err=>console.warn('No se pudo registrar la vista (offline)',err));
 }
 function listenVistas(){
@@ -2114,6 +2131,7 @@ function adminLogin(){
 }
 function openAdmin(){
   document.getElementById('admin-overlay').classList.add('open');
+  if(!window.__admListening){ window.__admListening=true; whenFirebase(function(){ listenMsgs(); listenVistas(); listenTareas(); }); }
   syncDeletedPedidos(); // Sincronizar eliminaciones locales si hay conexión
   renderAdmMsgs(); renderAdmStats(); renderAdmSitio(); renderAdmTipos(); renderAdmPkgs();
   showPendingBanner();
@@ -3044,7 +3062,7 @@ function listenResenas(){
 function submitResena(e){
   e.preventDefault();
   const fd=new FormData(e.target);
-  const r={nombre:fd.get('nombre')||'Anónimo',evento:fd.get('evento')||'',comentario:fd.get('comentario'),estrellas:parseInt(document.getElementById('resena-stars-val').value)||5,fecha:new Date().toLocaleDateString('es-MX'),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const r={nombre:fd.get('nombre')||'Anónimo',evento:fd.get('evento')||'',comentario:fd.get('comentario'),estrellas:parseInt(document.getElementById('resena-stars-val').value)||5,fecha:new Date().toLocaleDateString('es-MX'),createdAt:fbNow()};
   db.collection('resenas').add(r)
     .then(()=>{
       document.getElementById('resena-form').style.display='none';
@@ -3091,13 +3109,13 @@ applySite();
 renderFAQ();
 observeReveal();
 setTimeout(()=>{ pageSettled=true; },1800);
-trackCat('Inicio');
-listenResenas();    // conecta reseñas en vivo con Firestore
-listenMsgs();       // conecta mensajes/contacto en vivo con Firestore
-listenVistas();     // conecta estadísticas de vistas en vivo con Firestore
-listenSiteConfig(); // conecta hero, contacto, tipos y paquetes en vivo con Firestore
-listenVideos();     // conecta galería de videos en vivo con Firestore
-listenTareas();     // conecta tareas del admin en vivo con Firestore
+whenFirebase(function(){
+  trackCat('Inicio');
+  listenResenas();    // resenas en vivo
+  listenSiteConfig(); // hero, contacto, tipos y paquetes en vivo
+  listenVideos();     // galeria en vivo
+  // Mensajes, estadisticas y tareas SOLO se cargan al entrar como administrador (ver openAdmin)
+});
 
 </script>
 </body>
