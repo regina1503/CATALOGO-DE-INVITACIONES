@@ -97,7 +97,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(253,246,240,
 .trust-badge-cta{display:block;text-align:center;color:var(--tm);font-size:.78rem;margin-top:.6rem}
 .phone-mockup-wrap{display:flex;justify-content:center;padding:1rem 0 2rem}
 .phone-mockup{width:230px;height:470px;background:#111;border-radius:36px;padding:10px;box-shadow:0 20px 50px rgba(160,85,112,.28);position:relative}
-.phone-mockup video{width:100%;height:100%;object-fit:cover;border-radius:26px;background:#000}
+.phone-mockup video{width:100%;height:100%;object-fit:cover;border-radius:26px;background:linear-gradient(160deg,var(--bll) 0%,var(--lav) 60%,#f0d5e8 100%)}
+.phone-mockup-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;font-size:1.3rem;color:#fff;background:linear-gradient(135deg,var(--rose),var(--rd));box-shadow:0 4px 16px rgba(160,85,112,.5)}
+.phone-mockup.playing .phone-mockup-play{display:none}
 .phone-notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:18px;background:#111;border-radius:0 0 14px 14px;z-index:2}
 .hero-sub{max-width:520px;margin:0 auto 1.5rem;color:var(--tm);font-size:1rem;line-height:1.7;animation:fadeUp 1s .3s ease both}
 .hero-btns{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s .4s ease both}
@@ -216,6 +218,7 @@ section{padding:5rem 1.5rem}
 .gal-thumb-cat-icon{position:relative;font-size:2rem;filter:drop-shadow(0 2px 8px rgba(160,85,112,.3))}
 .gal-thumb-label{position:relative;font-size:.62rem;color:var(--tm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:0 .4rem}
 .gal-thumb-icon{font-size:2.5rem;opacity:.5}
+.gal-thumb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gal-title{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(74,44,53,.88) 0%,transparent 100%);padding:.55rem .55rem .45rem;font-size:.7rem;color:#fff;font-weight:700;line-height:1.2;text-align:center}
 /* play/pause overlay */
 .gal-controls{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;opacity:0;transition:opacity .22s;background:linear-gradient(180deg,rgba(74,44,53,.08) 0%,rgba(74,44,53,.45) 100%)}
@@ -699,7 +702,8 @@ footer a{color:var(--bl);text-decoration:none}
   <div class="phone-mockup-wrap reveal">
     <div class="phone-mockup">
       <div class="phone-notch"></div>
-      <video id="phone-mockup-video" playsinline muted loop autoplay></video>
+      <video id="phone-mockup-video" playsinline muted loop preload="none"></video>
+      <button id="phone-mockup-play" class="phone-mockup-play" onclick="playPhoneMockup()" aria-label="Reproducir video de muestra">▶</button>
     </div>
   </div>
 </section>
@@ -1645,6 +1649,7 @@ function buildGallery(){
           <div class="gal-thumb-deco2"></div>
           <div class="gal-thumb-cat-icon">${CAT_ICONS[vid.c]||'🎬'}</div>
           <div class="gal-thumb-label">${vid.t}</div>
+          ${vid.img?`<img class="gal-thumb-img" src="${vid.img}" alt="${vid.t}" loading="lazy" decoding="async">`:''}
         </div>
         <video class="gal-video-el" preload="none" playsinline muted loop controlsList="nodownload" oncontextmenu="return false"></video>
         <div class="gal-spinner"></div>
@@ -1675,50 +1680,7 @@ function buildGallery(){
     secEl.appendChild(sec);
   });
 
-  // lazy load: load and autoplay video src when visible (solo 5s de vista previa)
-  const lazyObs=new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){ // Muestra solo el PRIMER FOTOGRAMA en pausa (no reproduce). El video completo carga al darle play.
-          const _it=e.target, _v=_it.querySelector('.gal-video-el');
-          if(_v && !_v.src){ _v.preload='metadata'; _v.muted=true; _v.loop=true; _v.src=VIDEOS[parseInt(_it.dataset.gi)].s+'#t=0.1'; _v.addEventListener('loadeddata',()=>_it.classList.add('loaded'),{once:true}); }
-          lazyObs.unobserve(_it);
-        }
-        if(false){ // bloque anterior de autoplay (desactivado)
-        const item=e.target;
-        const gi=parseInt(item.dataset.gi);
-        const vid=item.querySelector('.gal-video-el');
-        if(vid && !vid.src){
-          item.classList.add('gal-loading');
-          vid.src=VIDEOS[gi].s;
-          vid.muted=true;
-          vid.loop=true;
-          vid.dataset.autoLimit='1'; // marca: esta reproducción es la vista previa automática
-          vid.load();
-          vid.addEventListener('timeupdate',function onPreviewTick(){
-            if(vid.dataset.autoLimit==='1' && vid.currentTime>=5){
-              vid.pause();
-              vid.dataset.autoLimit='0'; // ya se mostró la vista previa; si la retoman, ya no se corta
-              item.classList.remove('gal-playing');
-              const pb=item.querySelector('.gal-play-btn');
-              if(pb) pb.textContent='▶';
-            }
-          });
-          vid.addEventListener('canplay',()=>{
-            item.classList.remove('gal-loading');
-            vid.play().catch(()=>{});
-            item.classList.add('loaded');
-            const pb=item.querySelector('.gal-play-btn');
-            if(pb) pb.textContent='⏸';
-            item.classList.add('gal-playing');
-          },{once:true});
-          vid.addEventListener('error',()=>{ item.classList.remove('gal-loading'); },{once:true});
-        }
-        lazyObs.unobserve(item);
-      }
-    });
-  },{rootMargin:'80px'});
-
-  document.querySelectorAll('.gal-item').forEach(el=>lazyObs.observe(el));
+  // Las miniaturas NO cargan video. El video se descarga solo al darle ▶ (galTogglePlay) o ⛶ (lightbox).
   observeReveal();
   buildPkgFilters();
   applyPkgFilter(); // vuelve a aplicar el filtro de paquete activo (si había uno) tras reconstruir la galería
@@ -1728,9 +1690,14 @@ function setPhoneMockup(){
   const el=document.getElementById('phone-mockup-video');
   if(!el || !VIDEOS.length) return;
   const pick = VIDEOS.find(v=>v.featured) || VIDEOS[0];
-  if(el.dataset.loadedSrc===pick.s) return;
-  el.src=pick.s;
-  el.dataset.loadedSrc=pick.s;
+  el.dataset.pending=pick.s; // solo se guarda; el video se descarga al tocar ▶
+  if(pick.img) el.poster=pick.img;
+}
+function playPhoneMockup(){
+  const el=document.getElementById('phone-mockup-video');
+  if(!el) return;
+  if(el.dataset.pending && el.getAttribute('src')!==el.dataset.pending) el.src=el.dataset.pending;
+  el.closest('.phone-mockup').classList.add('playing');
   el.play().catch(()=>{});
 }
 
@@ -1798,9 +1765,9 @@ function galTogglePlay(e,btn){
   const item=btn.closest('.gal-item');
   const vid=item.querySelector('.gal-video-el');
   // load if not yet loaded
-  if(!vid.src){ const gi=parseInt(item.dataset.gi); item.classList.add('gal-loading'); vid.src=VIDEOS[gi].s; vid.muted=true; vid.loop=true; vid.load(); vid.addEventListener('canplay',()=>{ item.classList.remove('gal-loading'); vid.play().catch(()=>{}); item.classList.add('loaded','gal-playing'); btn.textContent='⏸'; },{once:true}); vid.addEventListener('error',()=>{ item.classList.remove('gal-loading'); },{once:true}); return; }
+  if(!vid.src){ galUnloadOthers(vid); const gi=parseInt(item.dataset.gi); item.classList.add('gal-loading'); vid.src=VIDEOS[gi].s; vid.muted=true; vid.loop=true; vid.load(); vid.addEventListener('canplay',()=>{ item.classList.remove('gal-loading'); vid.play().catch(()=>{}); item.classList.add('loaded','gal-playing'); btn.textContent='⏸'; },{once:true}); vid.addEventListener('error',()=>{ item.classList.remove('gal-loading'); },{once:true}); return; }
   if(vid.paused){
-    document.querySelectorAll('.gal-video-el').forEach(v=>{ if(v!==vid){ v.pause(); const pi=v.closest('.gal-item'); if(pi){ pi.classList.remove('gal-playing'); const pb=pi.querySelector('.gal-play-btn'); if(pb) pb.textContent='▶'; } }});
+    galUnloadOthers(vid);
     vid.play().catch(()=>{});
     item.classList.add('loaded','gal-playing');
     btn.textContent='⏸';
@@ -1809,6 +1776,15 @@ function galTogglePlay(e,btn){
     item.classList.remove('gal-playing');
     btn.textContent='▶';
   }
+}
+// Detiene y LIBERA de memoria todos los videos de la galería excepto 'keep' (vuelve a mostrar su miniatura)
+function galUnloadOthers(keep){
+  document.querySelectorAll('.gal-video-el').forEach(v=>{
+    if(v===keep || !v.getAttribute('src')) return;
+    v.pause(); v.removeAttribute('src'); v.load();
+    const pi=v.closest('.gal-item');
+    if(pi){ pi.classList.remove('gal-playing','loaded','gal-loading'); const pb=pi.querySelector('.gal-play-btn'); if(pb) pb.textContent='▶'; }
+  });
 }
 function galSeek(e,sec){
   e.stopPropagation();
