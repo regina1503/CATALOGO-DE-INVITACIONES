@@ -344,6 +344,30 @@ section{padding:5rem 1.5rem}
 .fmod-success h4{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--rd);margin-bottom:.45rem}
 @media(max-width:480px){.fmod-grid{grid-template-columns:1fr}.fmod-grid .full{grid-column:1}}
 
+/* ÁLBUM DE FOTOS CON QR */
+#album{background:linear-gradient(180deg,var(--cream) 0%,#f3e9f7 100%)}
+.album-wrap{max-width:980px;margin:0 auto}
+.album-lead{text-align:center;color:var(--tm);max-width:620px;margin:-1.6rem auto 2.2rem;line-height:1.6;font-size:.97rem}
+.album-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.2rem}
+.album-step{background:var(--w);border:1.5px solid var(--bl);border-radius:18px;padding:1.2rem 1rem;text-align:center;box-shadow:var(--sh)}
+.album-step-num{width:38px;height:38px;border-radius:50%;margin:0 auto .6rem;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--rose),var(--rd));color:#fff;font-weight:700}
+.album-step h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--td);margin-bottom:.35rem}
+.album-step p{font-size:.85rem;color:var(--tm);line-height:1.5}
+.album-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:1.4rem;align-items:start}
+.album-ejemplos{display:grid;gap:.9rem}
+.album-ejemplos img{width:100%;aspect-ratio:720/556;object-fit:cover;border-radius:16px;box-shadow:var(--sh);background:var(--bll);display:block}
+.album-ej-cap{text-align:center;font-size:.78rem;color:var(--tm);margin-top:-.3rem}
+.album-card{background:var(--w);border:1.5px solid var(--bl);border-radius:24px;padding:1.6rem 1.4rem;box-shadow:var(--sh);text-align:center;position:sticky;top:90px}
+.album-card h3{font-family:'Playfair Display',serif;color:var(--td);font-size:1.2rem}
+.album-price{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--rd);margin:.4rem 0 .1rem}
+.album-price small{font-family:'Lato',sans-serif;font-size:.9rem;color:var(--tm)}
+.album-cap{font-size:.85rem;color:var(--tm);margin-bottom:1rem}
+.album-card ul{list-style:none;text-align:left;margin:0 0 1.3rem;padding:0}
+.album-card li{font-size:.88rem;color:var(--td);padding:.38rem 0;border-bottom:1px dashed var(--bl)}
+.album-card li:last-child{border-bottom:none}
+.album-btn{display:block;padding:.85rem;border-radius:50px;background:linear-gradient(135deg,var(--rose),var(--rd));color:#fff;text-decoration:none;font-weight:700;font-size:.93rem}
+.album-btn:hover{opacity:.9}
+@media(max-width:760px){.album-steps{grid-template-columns:1fr}.album-grid{grid-template-columns:1fr}.album-card{position:static}}
 /* CONTACTO */
 #contacto{background:linear-gradient(160deg,#fce8ed,#f0e8f5)}
 .contact-wrap{max-width:700px;margin:0 auto}
@@ -591,6 +615,7 @@ footer a{color:var(--bl);text-decoration:none}
     <li><a href="#tipos" onclick="closeMobileNav()">Tipos</a></li>
     <li><a href="#proceso" onclick="closeMobileNav()">¿Cómo funciona?</a></li>
     <li><a href="#paquetes" onclick="closeMobileNav()">Paquetes</a></li>
+    <li><a href="#album" onclick="closeMobileNav()">Álbum</a></li>
     <li><a href="#galeria" onclick="closeMobileNav()">Galería</a></li>
     <li><a href="#resenas" onclick="closeMobileNav()">Reseñas</a></li>
     <li><a href="#contacto" onclick="closeMobileNav()">Contacto</a></li>
@@ -727,6 +752,41 @@ footer a{color:var(--bl);text-decoration:none}
   <div id="comp-table-wrap"></div>
 </section>
 
+
+<!-- ÁLBUM DE FOTOS CON QR -->
+<section id="album">
+  <div class="section-header reveal">
+    <span class="section-label">Nuevo servicio</span>
+    <h2 class="section-title">Álbum de fotos con QR</h2>
+    <div class="section-div"></div>
+  </div>
+  <div class="album-wrap">
+    <p class="album-lead">Tus invitados escanean un código QR y suben sus fotos del evento a una galería compartida. Todas las fotos de tu fiesta quedan juntas en un solo lugar, desde el ángulo de cada invitado.</p>
+    <div class="album-steps">
+      <div class="album-step"><div class="album-step-num">1</div><h3>Te entregamos tu QR</h3><p>Personalizado con el diseño de tu evento, listo para poner en las mesas.</p></div>
+      <div class="album-step"><div class="album-step-num">2</div><h3>Tus invitados suben fotos</h3><p>Escanean el QR con su celular y suben sus momentos favoritos.</p></div>
+      <div class="album-step"><div class="album-step-num">3</div><h3>Todos ven el álbum</h3><p>Con el otro QR cualquiera puede ver la galería compartida con todas las fotos.</p></div>
+    </div>
+    <div class="album-grid">
+      <div class="album-ejemplos">
+        <img id="album-ej-1" alt="Ejemplo de tarjeta de mesa con QR para álbum de fotos (Romy Saray)" decoding="async">
+        <img id="album-ej-2" alt="Ejemplo de tarjeta de mesa con QR para álbum de fotos (Kirem Gerardo)" decoding="async">
+        <p class="album-ej-cap">Ejemplos de tarjetas de mesa con QR</p>
+      </div>
+      <div class="album-card">
+        <h3>📸 Álbum de fotos</h3>
+        <div class="album-price"><span id="album-precio">289</span> <small>pesos</small></div>
+        <p class="album-cap">Capacidad de hasta <strong id="album-fotos">500</strong> fotos</p>
+        <ul>
+          <li>✔ QR personalizado con el diseño de tu evento</li>
+          <li>✔ Tarjeta de mesa con QR para subir fotos y QR para ver el álbum</li>
+          <li>✔ Galería compartida para todos tus invitados</li>
+        </ul>
+        <a class="album-btn" id="album-btn" href="#" target="_blank" rel="noopener">Ver galería de ejemplo</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- CONTACTO -->
 <section id="contacto">
@@ -1312,6 +1372,9 @@ function applySite(){
   if(g('stat-inv')) g('stat-inv').textContent = SITE.statInv;
   if(g('stat-tipos')) g('stat-tipos').textContent = SITE.statTipos;
   if(g('stat-disp')) g('stat-disp').textContent = SITE.statDisp;
+  if(g('album-precio')) g('album-precio').textContent = SITE.albumPrecio || '289';
+  if(g('album-fotos')) g('album-fotos').textContent = SITE.albumFotos || '500';
+  if(g('album-btn')){ const u=(SITE.albumUrl||'').trim(); g('album-btn').style.display = u ? 'block' : 'none'; if(u) g('album-btn').href = u; }
   renderTrustBar();
   const waMsg='Hola%20Momentos%20Encantados%2C%20me%20interesa%20una%20invitaci%C3%B3n';
   if(g('wa-main-btn')) g('wa-main-btn').href = `https://wa.me/52${SITE.whatsapp}?text=${waMsg}`;
@@ -2452,6 +2515,12 @@ function renderAdmSitio(){
     ${row('Descripción del código','promoDesc','Ej. 10% de descuento')}
   </div>
   <div class="adm-pkg-card">
+    <h4>📸 Álbum de fotos con QR</h4>
+    ${row('Precio (solo el número, en pesos)','albumPrecio','289')}
+    ${row('Capacidad de fotos','albumFotos','500')}
+    ${row('Enlace de la galería compartida (botón)','albumUrl','https://...')}
+  </div>
+  <div class="adm-pkg-card">
     <h4>Contacto</h4>
     ${row('WhatsApp (10 dígitos, sin espacios)','whatsapp','4426084804')}
     ${row('Instagram (sin @)','instagram','momentosencantados')}
@@ -3097,5 +3166,7 @@ whenFirebase(function(){
 
 </script>
 <script src="portadas.js" async></script>
+<script>function applyAlbumEjemplos(){ (window.ALBUM_EJEMPLOS||[]).forEach((u,i)=>{ const im=document.getElementById('album-ej-'+(i+1)); if(im&&!im.getAttribute('src')) im.src=u; }); }</script>
+<script src="album-ejemplos.js" async></script>
 </body>
 </html>
