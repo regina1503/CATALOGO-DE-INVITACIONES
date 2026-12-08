@@ -1634,7 +1634,7 @@ function buildGallery(){
           <div class="gal-thumb-deco2"></div>
           <div class="gal-thumb-cat-icon">${CAT_ICONS[vid.c]||'🎬'}</div>
           <div class="gal-thumb-label">${vid.t}</div>
-          ${vid.img?`<img class="gal-thumb-img" src="${vid.img}" alt="${vid.t}" loading="lazy" decoding="async">`:''}
+          ${(vid.img||galPortada(vid.s))?`<img class="gal-thumb-img" src="${vid.img||galPortada(vid.s)}" alt="${vid.t}" decoding="async">`:''}
         </div>
         <video class="gal-video-el" preload="none" playsinline muted loop controlsList="nodownload" oncontextmenu="return false"></video>
         <div class="gal-spinner"></div>
@@ -1676,7 +1676,7 @@ function setPhoneMockup(){
   if(!el || !VIDEOS.length) return;
   const pick = VIDEOS.find(v=>v.featured) || VIDEOS[0];
   el.dataset.pending=pick.s; // solo se guarda; el video se descarga al tocar ▶
-  if(pick.img) el.poster=pick.img;
+  const _pp=pick.img||galPortada(pick.s); if(_pp) el.poster=_pp;
 }
 function playPhoneMockup(){
   const el=document.getElementById('phone-mockup-video');
@@ -1763,6 +1763,17 @@ function galTogglePlay(e,btn){
   }
 }
 // Detiene y LIBERA de memoria todos los videos de la galería excepto 'keep' (vuelve a mostrar su miniatura)
+// Portada (miniatura) de cada video: viene de portadas.js (window.PORTADAS), se busca por la URL del video
+function galPortada(s){ return (window.PORTADAS||{})[s]||''; }
+function applyPortadas(){
+  document.querySelectorAll('.gal-item').forEach(it=>{
+    const w=it.querySelector('.gal-thumb-wrap'); if(!w||w.querySelector('.gal-thumb-img')) return;
+    const vd=VIDEOS[parseInt(it.dataset.gi)]; const p=vd&&(vd.img||galPortada(vd.s));
+    if(p){ const im=document.createElement('img'); im.className='gal-thumb-img'; im.src=p; im.alt=vd.t; im.decoding='async'; w.appendChild(im); }
+  });
+  const el=document.getElementById('phone-mockup-video');
+  if(el&&!el.poster&&el.dataset.pending){ const p=galPortada(el.dataset.pending); if(p) el.poster=p; }
+}
 function galUnloadOthers(keep){
   document.querySelectorAll('.gal-video-el').forEach(v=>{
     if(v===keep || !v.getAttribute('src')) return;
@@ -3085,5 +3096,6 @@ whenFirebase(function(){
 });
 
 </script>
+<script src="portadas.js" async></script>
 </body>
 </html>
